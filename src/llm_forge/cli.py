@@ -136,6 +136,28 @@ def cmd_bundle(tool: str, extras: list[str]) -> None:
     _emit_files(files)
 
 
+def cmd_all(extras: list[str]) -> None:
+    """Bundle root base + every tool dir + every language file."""
+    if extras:
+        sys.stderr.write(
+            f"Error: 'all' does not take extra arguments (got: {' '.join(extras)}).\n"
+        )
+        raise SystemExit(1)
+
+    files: list[Path] = [REPO_ROOT / "base.md"]
+
+    for tool in _tool_dirs():
+        files.extend(_files_in_tool_dir(tool))
+
+    lang_dir = REPO_ROOT / "languages"
+    if lang_dir.is_dir():
+        files.extend(sorted(
+            p for p in lang_dir.iterdir() if p.is_file() and p.suffix == ".md"
+        ))
+
+    _emit_files(files)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="llm-forge",
@@ -170,6 +192,10 @@ def main() -> None:
 
     if args.tool is None:
         parser.print_help()
+        return
+
+    if args.tool == "all":
+        cmd_all(args.extras)
         return
 
     cmd_bundle(args.tool, args.extras)
