@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from llm_forge import __version__
+from llm_forge.transforms import strip_inheritance_blocks
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -89,13 +90,17 @@ def _resolve_extra(arg: str) -> Path | None:
 
 
 def _emit_files(files: Iterable[Path]) -> None:
-    """Write each file's contents to stdout, followed by a blank line —
-    matches bash ``cat file; echo ""``.
+    """Write each file's contents to stdout with a blank line between files,
+    running the output transforms on each file first.
     """
     for f in files:
         if not f.is_file():
             continue
-        sys.stdout.write(f.read_text(encoding="utf-8"))
+
+        content = f.read_text(encoding="utf-8")
+        content = strip_inheritance_blocks(content)
+
+        sys.stdout.write(content)
         sys.stdout.write("\n")
 
 
