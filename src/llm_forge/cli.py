@@ -9,7 +9,11 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from llm_forge import __version__
-from llm_forge.transforms import strip_inheritance_blocks, strip_meta_footers
+from llm_forge.transforms import (
+    downgrade_headings,
+    strip_inheritance_blocks,
+    strip_meta_footers,
+)
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -100,6 +104,7 @@ def _emit_files(files: Iterable[Path]) -> None:
         content = f.read_text(encoding="utf-8")
         content = strip_inheritance_blocks(content)
         content = strip_meta_footers(content)
+        content = downgrade_headings(content)
 
         sys.stdout.write(content)
         sys.stdout.write("\n")
