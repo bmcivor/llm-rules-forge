@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from llm_forge import __version__
+from llm_forge.profiles import ProfileError, load_profile
 from llm_forge.transforms import (
     downgrade_headings,
     strip_inheritance_blocks,
@@ -184,6 +185,30 @@ def cmd_all(extras: list[str]) -> None:
     _emit_files(files)
 
 
+def cmd_build(profile_args: list[str]) -> None:
+    """Build a bundle described by ``profiles/<name>.toml``."""
+    if len(profile_args) != 1:
+        sys.stderr.write(
+            "Error: 'build' takes exactly one profile name "
+            f"(got: {' '.join(profile_args) or '<none>'}).\n"
+        )
+        raise SystemExit(1)
+
+    profile_name = profile_args[0]
+    profile_path = REPO_ROOT / "profiles" / f"{profile_name}.toml"
+
+    try:
+        profile = load_profile(profile_path)
+    except ProfileError as e:
+        sys.stderr.write(f"Error: {e}\n")
+        raise SystemExit(1)
+
+    if profile.tool == "all":
+        cmd_all(profile.extras)
+    else:
+        cmd_bundle(profile.tool, profile.extras)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="llm-forge",
@@ -222,6 +247,10 @@ def main() -> None:
 
     if args.tool == "all":
         cmd_all(args.extras)
+        return
+
+    if args.tool == "build":
+        cmd_build(args.extras)
         return
 
     cmd_bundle(args.tool, args.extras)
