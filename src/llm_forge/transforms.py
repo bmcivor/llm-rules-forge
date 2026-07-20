@@ -21,6 +21,8 @@ _META_FOOTER = re.compile(
     r"\n+---\n+\*This [^\n]*\.\*\s*",
 )
 
+_HEADING = re.compile(r"^(#{1,5})(?= )")
+
 
 def strip_inheritance_blocks(text: str) -> str:
     """Remove `**Inherits from:**` blocks — both inline (`**Inherits from:** path`)
@@ -41,6 +43,33 @@ def strip_meta_footers(text: str) -> str:
     ends cleanly on its last real content line.
     """
     return _META_FOOTER.sub("", text)
+
+
+def downgrade_headings(text: str) -> str:
+    """Add one ``#`` to every ATX heading, capping at H6. Content inside
+    fenced code blocks is left untouched so ``# comment`` in shell/Python
+    samples isn't mistaken for a heading.
+    """
+    lines = text.split("\n")
+    in_fence = False
+    out: list[str] = []
+
+    for line in lines:
+        if line.startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+
+        if in_fence:
+            out.append(line)
+            continue
+
+        if _HEADING.match(line):
+            out.append("#" + line)
+        else:
+            out.append(line)
+
+    return "\n".join(out)
 
 
 def _selftest() -> None:
@@ -130,6 +159,54 @@ def _selftest() -> None:
 
     no_footer = "# Section\n\n- Content only, no footer.\n"
     assert strip_meta_footers(no_footer) == no_footer
+
+    simple_downgrade = (
+        "# Top\n"
+        "\n"
+        "## Sub\n"
+        "\n"
+        "### Deeper\n"
+    )
+    expected_simple = (
+        "## Top\n"
+        "\n"
+        "### Sub\n"
+        "\n"
+        "#### Deeper\n"
+    )
+    assert downgrade_headings(simple_downgrade) == expected_simple, (
+        downgrade_headings(simple_downgrade)
+    )
+
+    h6_stays = "###### Deepest\n"
+    assert downgrade_headings(h6_stays) == h6_stays
+
+    code_block_untouched = (
+        "# Title\n"
+        "\n"
+        "```bash\n"
+        "# this is a shell comment, not a heading\n"
+        "echo hi\n"
+        "```\n"
+        "\n"
+        "## After\n"
+    )
+    expected_code_block = (
+        "## Title\n"
+        "\n"
+        "```bash\n"
+        "# this is a shell comment, not a heading\n"
+        "echo hi\n"
+        "```\n"
+        "\n"
+        "### After\n"
+    )
+    assert downgrade_headings(code_block_untouched) == expected_code_block, (
+        downgrade_headings(code_block_untouched)
+    )
+
+    no_space_after_hash = "#no-space-here\n"
+    assert downgrade_headings(no_space_after_hash) == no_space_after_hash
 
     print("transforms selftest ok")
 
