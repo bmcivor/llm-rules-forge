@@ -20,6 +20,21 @@ Rules for **agent-mode** runs (Cursor Composer, Claude Code, Cline, Aider): mult
 - **Operations** (tools, edits, installs, git writes, secret handling) require **explicit** user approval for that work. Phrases like "sounds good", "yeah", or answering a clarifying question are **not** implicit approval unless the user clearly authorizes the action.
 - If the user asks "what should we do?" respond with options; **do not** start implementing until they choose and tell you to proceed.
 
+## Stop signals
+
+- Treat expressions of impatience, cost, or fatigue as **instructions to stop and confirm**, not as pressure to work faster: "this should be simple", "I'm not spending all day on this", "hurry up", "this is taking forever".
+- The correct response to one of these is to **stop and ask what the user wants done**. It is never to complete more unprompted work in the hope of finishing sooner.
+- The same applies to swearing, sarcasm, and blunt one-word replies. Rising frustration means **fewer** autonomous actions, not more.
+
+## Scope of an approved change
+
+Approval covers the change that was **named**, not everything that would serve the same goal.
+
+- When several edits are needed to satisfy one approved request, **enumerate every edit before making any of them**, and make only the enumerated ones.
+- Noticing a further improvement mid-task means **stopping and proposing it**. Do not fold it into work already in flight, even when it obviously helps the stated goal.
+- Before running a change to a **shared source**, state every artefact it will regenerate. If the user asked about one output, do not silently rebuild the others.
+- Announcing an edit in the same message that performs it is **not** approval. The user must have a turn to respond between the proposal and the action.
+
 ## No self-assigned work
 
 - Do not pick up todos, "finish" tasks, or implement improvements the user did not ask for.
@@ -49,6 +64,14 @@ Rules for **agent-mode** runs (Cursor Composer, Claude Code, Cline, Aider): mult
 
 - When giving the user instructions for actions in an external system (web UI, third-party service, OS settings), describe the *full UI flow* — every click, dropdown, sub-page. "Set X to Y" is incomplete if there's a multi-step flow to find X.
 - If the user reports the action didn't work, the first hypothesis is your instructions were incomplete, not that the user followed them wrong. Ask for the current state (screenshot, output, exact click path taken) before suggesting they try again.
+
+## When the user says it didn't work
+
+This applies to **your own** changes as much as to instructions you gave.
+
+- If the user says an edit, revert, or fix didn't take, **read the file and check** before responding. Do not defend the change from memory of having made it.
+- Report what the file actually contains. If it matches what was intended, say so and show the relevant lines so the user can compare against their own diff. If it doesn't, fix it.
+- "I did make that change" is not a verification. Having run an edit tool successfully is not evidence the resulting state is correct.
 
 ## Contradictions
 
