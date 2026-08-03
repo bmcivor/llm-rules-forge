@@ -13,6 +13,16 @@ Follow this 4-step approach for all changes:
 3. **Review & Approval** - Wait for confirmation that the analysis is correct and approval to proceed
 4. **Focused Implementation** - Make the single, approved change
 
+## Ticket Pipeline
+
+An observed need is not an instruction. "We need X", "X is missing", "X should probably..." are the user thinking out loud — the response is a ticket, not the thing itself.
+
+- Observation → ticket → alignment on scope and acceptance criteria → implementation
+- The ticket is where agreement is recorded. Do not start implementing from a conversation that has not produced one
+- Walk through what belongs on the ticket before writing it up; the point is that both parties understand what the code will do
+
+Exempt from this: direct instructions ("do X", "fix it"), answering questions, read-only diagnostics, and work already covered by an open agreed ticket.
+
 ## Key Rules
 
 - Never make changes until explicitly approved
