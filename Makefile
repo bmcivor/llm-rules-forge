@@ -7,7 +7,7 @@ install:
 	@mkdir -p "$(INSTALL_DIR)"
 	@ln -sf "$(PWD)/generate.sh" "$(INSTALL_PATH)"
 	@echo "Installed to $(INSTALL_PATH)"
-	@echo "Usage: llm-forge cursor composer python git ticketing"
+	@echo "Usage: llm-forge agent python git ticketing"
 
 uninstall:
 	@rm -f "$(INSTALL_PATH)"
@@ -21,4 +21,5 @@ help:
 	@echo "After install, use:"
 	@echo "  llm-forge --help"
 	@echo "  llm-forge --list"
-	@echo "  llm-forge cursor composer python git"
+	@echo "  llm-forge agent python git"
+	@echo "  llm-forge build <profile>"

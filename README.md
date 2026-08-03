@@ -28,7 +28,9 @@ llm-rules-forge/
 ├── ticketing/base.md        # Ticketing / project management rules
 ├── ansible/base.md          # Ansible rules
 ├── code-review/base.md      # Code review rules
-├── generate.sh              # Concatenation tool
+├── src/llm_forge/           # Python implementation (cli, transforms, profiles)
+├── profiles/                # Named bundle recipes (`llm-forge build <name>`)
+├── generate.sh              # Thin shim to `python3 -m llm_forge.cli`
 └── Makefile                 # Installation helpers
 ```
 
@@ -77,6 +79,9 @@ llm-forge agent javascript ticketing
 
 # Everything: root base + every tool dir + every language + every module
 llm-forge all
+
+# Build from a named profile in profiles/<name>.toml
+llm-forge build agent-python-git
 ```
 
 Copy the output into your LLM tool's user rules configuration (e.g. Cursor Settings → User Rules, or `~/.claude/CLAUDE.md`).
